@@ -14,6 +14,8 @@ import "./Login.css";
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -27,10 +29,45 @@ function Login() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("Login Details:", formData);
+    setLoading(true);
+    setMessage("");
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(formData)
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
+
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+      }
+
+      setMessage(data.message || "Login Successful!");
+
+      console.log("Login Response:", data);
+
+    } catch (error) {
+      setMessage(error.message || "Something went wrong");
+      console.error("Login Error:", error);
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -105,9 +142,19 @@ function Login() {
             </div>
           </div>
 
-          <button type="submit" className="login-submit">
-            Login to Account
-            <ArrowRight size={18} />
+          {message && (
+            <p role="status">
+              {message}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="login-submit"
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Login to Account"}
+            {!loading && <ArrowRight size={18} />}
           </button>
 
         </form>
