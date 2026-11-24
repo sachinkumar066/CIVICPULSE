@@ -31,8 +31,8 @@ function Dashboard() {
             method: "GET",
             headers: {
               Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json"
-            }
+              "Content-Type": "application/json",
+            },
           }
         );
 
@@ -62,39 +62,46 @@ function Dashboard() {
   ).length;
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "#f4f7fb",
-      padding: "30px",
-      fontFamily: "Arial, sans-serif"
-    }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "#f4f7fb",
+        padding: "30px",
+        fontFamily: "Arial, sans-serif",
+      }}
+    >
+      {/* HEADER */}
 
-      <header style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        background: "#fff",
-        padding: "20px 30px",
-        borderRadius: "12px"
-      }}>
+      <header
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          background: "#fff",
+          padding: "20px 30px",
+          borderRadius: "12px",
+        }}
+      >
         <h2 style={{ color: "#1e3a8a", margin: 0 }}>
           CivicPulse
         </h2>
 
-        <button onClick={handleLogout} style={{
-          background: "#dc2626",
-          color: "#fff",
-          border: "none",
-          padding: "11px 22px",
-          borderRadius: "7px",
-          cursor: "pointer"
-        }}>
+        <button
+          onClick={handleLogout}
+          style={{
+            background: "#dc2626",
+            color: "#fff",
+            border: "none",
+            padding: "11px 22px",
+            borderRadius: "7px",
+            cursor: "pointer",
+          }}
+        >
           Logout
         </button>
       </header>
 
       <main style={{ marginTop: "35px" }}>
-
         <h1>Welcome, {user.name || "Citizen"}! 👋</h1>
 
         <p style={{ color: "#64748b" }}>
@@ -103,13 +110,14 @@ function Dashboard() {
 
         {/* ACTION BUTTONS */}
 
-        <div style={{
-          display: "flex",
-          gap: "15px",
-          flexWrap: "wrap",
-          marginTop: "25px"
-        }}>
-
+        <div
+          style={{
+            display: "flex",
+            gap: "15px",
+            flexWrap: "wrap",
+            marginTop: "25px",
+          }}
+        >
           <button
             onClick={() => navigate("/submit-complaint")}
             style={{
@@ -120,18 +128,14 @@ function Dashboard() {
               borderRadius: "8px",
               cursor: "pointer",
               fontWeight: "bold",
-              fontSize: "15px"
+              fontSize: "15px",
             }}
           >
             + Submit New Complaint
           </button>
 
           <button
-            onClick={() =>
-              document.getElementById("my-complaints").scrollIntoView({
-                behavior: "smooth"
-              })
-            }
+            onClick={() => navigate("/my-complaints")}
             style={{
               background: "#fff",
               color: "#1e3a8a",
@@ -140,54 +144,91 @@ function Dashboard() {
               borderRadius: "8px",
               cursor: "pointer",
               fontWeight: "bold",
-              fontSize: "15px"
+              fontSize: "15px",
             }}
           >
             My Complaints
           </button>
-
         </div>
 
         {/* STATISTICS */}
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-          gap: "20px",
-          marginTop: "30px"
-        }}>
-
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+            gap: "20px",
+            marginTop: "30px",
+          }}
+        >
           {[
-            { title: "Total Complaints", value: complaints.length },
-            { title: "Pending Complaints", value: pending },
-            { title: "Resolved Complaints", value: resolved }
+            {
+              title: "Total Complaints",
+              value: complaints.length,
+            },
+            {
+              title: "Pending Complaints",
+              value: pending,
+            },
+            {
+              title: "Resolved Complaints",
+              value: resolved,
+            },
           ].map((item, index) => (
-            <div key={index} style={{
-              background: "#fff",
-              padding: "25px",
-              borderRadius: "12px",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.05)"
-            }}>
-              <p style={{ color: "#64748b" }}>{item.title}</p>
-              <h1 style={{ color: "#1e3a8a" }}>{item.value}</h1>
+            <div
+              key={index}
+              style={{
+                background: "#fff",
+                padding: "25px",
+                borderRadius: "12px",
+                boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
+              }}
+            >
+              <p style={{ color: "#64748b" }}>
+                {item.title}
+              </p>
+
+              <h1 style={{ color: "#1e3a8a" }}>
+                {item.value}
+              </h1>
             </div>
           ))}
-
         </div>
 
-        {/* MY COMPLAINTS */}
+        {/* MY COMPLAINTS PREVIEW */}
 
         <section
-          id="my-complaints"
           style={{
             background: "#fff",
             padding: "25px",
             borderRadius: "12px",
-            marginTop: "30px"
+            marginTop: "30px",
           }}
         >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "10px",
+            }}
+          >
+            <h2>Recent Complaints</h2>
 
-          <h2>My Complaints</h2>
+            <button
+              onClick={() => navigate("/my-complaints")}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: "#2563eb",
+                cursor: "pointer",
+                fontWeight: "bold",
+              }}
+            >
+              View All →
+            </button>
+          </div>
 
           {loading && <p>Loading complaints...</p>}
 
@@ -199,46 +240,53 @@ function Dashboard() {
             <p>No complaints submitted yet.</p>
           )}
 
-          {!loading && complaints.map((complaint) => (
-            <div key={complaint._id} style={{
-              border: "1px solid #e2e8f0",
-              padding: "18px",
-              borderRadius: "10px",
-              marginTop: "15px"
-            }}>
+          {!loading &&
+            complaints.slice(0, 3).map((complaint) => (
+              <div
+                key={complaint._id}
+                style={{
+                  border: "1px solid #e2e8f0",
+                  padding: "18px",
+                  borderRadius: "10px",
+                  marginTop: "15px",
+                }}
+              >
+                <h3>{complaint.title}</h3>
 
-              <h3>{complaint.title}</h3>
+                <p>{complaint.description}</p>
 
-              <p>{complaint.description}</p>
+                <p>
+                  <strong>Category:</strong>{" "}
+                  {complaint.category}
+                </p>
 
-              <p>
-                <strong>Category:</strong> {complaint.category}
-              </p>
+                <p>
+                  <strong>Location:</strong>{" "}
+                  {complaint.location}
+                </p>
 
-              <p>
-                <strong>Location:</strong> {complaint.location}
-              </p>
+                <p>
+                  <strong>Status:</strong>{" "}
+                  <span
+                    style={{
+                      color:
+                        complaint.status === "Resolved"
+                          ? "green"
+                          : "#d97706",
+                    }}
+                  >
+                    {complaint.status}
+                  </span>
+                </p>
 
-              <p>
-                <strong>Status:</strong>{" "}
-                <span style={{
-                  color: complaint.status === "Resolved"
-                    ? "green"
-                    : "#d97706"
-                }}>
-                  {complaint.status}
-                </span>
-              </p>
-
-              <small style={{ color: "#64748b" }}>
-                {new Date(complaint.createdAt).toLocaleDateString()}
-              </small>
-
-            </div>
-          ))}
-
+                <small style={{ color: "#64748b" }}>
+                  {new Date(
+                    complaint.createdAt
+                  ).toLocaleDateString("en-IN")}
+                </small>
+              </div>
+            ))}
         </section>
-
       </main>
     </div>
   );

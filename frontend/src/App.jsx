@@ -21,6 +21,7 @@ import SubmitComplaint from "./pages/SubmitComplaint.jsx";
 import Register from "./pages/Register.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Login from "./pages/Login.jsx";
+import MyComplaints from "./pages/MyComplaints.jsx";
 import "./App.css";
 
 function HomePage() {
@@ -614,6 +615,8 @@ function App() {
       <Route path="/dashboard" element={<Dashboard />} />
 
       <Route path="/submit-complaint" element={<SubmitComplaint />} />
+
+      <Route path="/my-complaints" element={<MyComplaints />} />
 
      <Route path="/register" element={<Register />} />
     </Routes>
