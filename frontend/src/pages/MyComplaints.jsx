@@ -90,10 +90,14 @@ function MyComplaints() {
                   background:
                     complaint.status === "Resolved"
                       ? "#dcfce7"
+                      : complaint.status === "In Progress"
+                      ? "#dbeafe"
                       : "#fef3c7",
                   color:
                     complaint.status === "Resolved"
                       ? "#166534"
+                      : complaint.status === "In Progress"
+                      ? "#1d4ed8"
                       : "#92400e",
                 }}
               >
@@ -121,6 +125,13 @@ function MyComplaints() {
             <p style={styles.id}>
               Complaint ID: {complaint._id}
             </p>
+
+            <button
+              style={styles.detailsButton}
+              onClick={() => navigate(`/complaint/${complaint._id}`)}
+            >
+              View Details →
+            </button>
 
           </div>
         ))}
@@ -196,6 +207,17 @@ const styles = {
     color: "#94a3b8",
     fontSize: "12px",
     wordBreak: "break-all",
+  },
+
+  detailsButton: {
+    background: "#2563eb",
+    color: "#fff",
+    padding: "11px 18px",
+    border: "none",
+    borderRadius: "8px",
+    cursor: "pointer",
+    fontWeight: "bold",
+    marginTop: "10px",
   },
 
   error: {

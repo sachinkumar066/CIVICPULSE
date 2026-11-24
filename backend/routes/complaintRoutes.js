@@ -70,4 +70,38 @@ router.get("/my", protect, async (req, res) => {
   }
 });
 
+
+// ==================================
+// GET SINGLE COMPLAINT DETAILS
+// ==================================
+
+router.get("/:id", protect, async (req, res) => {
+  try {
+    const complaint = await Complaint.findOne({
+      _id: req.params.id,
+      user: req.user.id
+    });
+
+    if (!complaint) {
+      return res.status(404).json({
+        success: false,
+        message: "Complaint not found"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      complaint
+    });
+
+  } catch (error) {
+    console.error("Complaint Details Error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch complaint details"
+    });
+  }
+});
+
 export default router;
