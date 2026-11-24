@@ -17,6 +17,7 @@ import {
   HeartHandshake,
 } from "lucide-react";
 
+import Register from "./pages/Register.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Login from "./pages/Login.jsx";
 import "./App.css";
@@ -611,7 +612,7 @@ function App() {
 
       <Route path="/dashboard" element={<Dashboard />} />
 
-      <Route path="/register" element={<Login />} />
+     <Route path="/register" element={<Register />} />
     </Routes>
   );
 }
