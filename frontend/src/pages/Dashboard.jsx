@@ -101,6 +101,55 @@ function Dashboard() {
           Track and manage your civic complaints.
         </p>
 
+        {/* ACTION BUTTONS */}
+
+        <div style={{
+          display: "flex",
+          gap: "15px",
+          flexWrap: "wrap",
+          marginTop: "25px"
+        }}>
+
+          <button
+            onClick={() => navigate("/submit-complaint")}
+            style={{
+              background: "#2563eb",
+              color: "#fff",
+              border: "none",
+              padding: "13px 22px",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontWeight: "bold",
+              fontSize: "15px"
+            }}
+          >
+            + Submit New Complaint
+          </button>
+
+          <button
+            onClick={() =>
+              document.getElementById("my-complaints").scrollIntoView({
+                behavior: "smooth"
+              })
+            }
+            style={{
+              background: "#fff",
+              color: "#1e3a8a",
+              border: "1px solid #2563eb",
+              padding: "13px 22px",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontWeight: "bold",
+              fontSize: "15px"
+            }}
+          >
+            My Complaints
+          </button>
+
+        </div>
+
+        {/* STATISTICS */}
+
         <div style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
@@ -126,12 +175,17 @@ function Dashboard() {
 
         </div>
 
-        <section style={{
-          background: "#fff",
-          padding: "25px",
-          borderRadius: "12px",
-          marginTop: "30px"
-        }}>
+        {/* MY COMPLAINTS */}
+
+        <section
+          id="my-complaints"
+          style={{
+            background: "#fff",
+            padding: "25px",
+            borderRadius: "12px",
+            marginTop: "30px"
+          }}
+        >
 
           <h2>My Complaints</h2>
 
@@ -157,9 +211,13 @@ function Dashboard() {
 
               <p>{complaint.description}</p>
 
-              <p><strong>Category:</strong> {complaint.category}</p>
+              <p>
+                <strong>Category:</strong> {complaint.category}
+              </p>
 
-              <p><strong>Location:</strong> {complaint.location}</p>
+              <p>
+                <strong>Location:</strong> {complaint.location}
+              </p>
 
               <p>
                 <strong>Status:</strong>{" "}

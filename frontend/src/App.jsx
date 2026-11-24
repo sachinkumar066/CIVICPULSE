@@ -17,6 +17,7 @@ import {
   HeartHandshake,
 } from "lucide-react";
 
+import SubmitComplaint from "./pages/SubmitComplaint.jsx";
 import Register from "./pages/Register.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Login from "./pages/Login.jsx";
@@ -611,6 +612,8 @@ function App() {
       <Route path="/login" element={<Login />} />
 
       <Route path="/dashboard" element={<Dashboard />} />
+
+      <Route path="/submit-complaint" element={<SubmitComplaint />} />
 
      <Route path="/register" element={<Register />} />
     </Routes>
