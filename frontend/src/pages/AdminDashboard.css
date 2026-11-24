@@ -1,0 +1,197 @@
+/* ADMIN DASHBOARD */
+
+.admin-dashboard {
+  min-height: 100vh;
+  padding: 40px;
+  background: #f4f7fb;
+  font-family: Arial, sans-serif;
+  color: #1e293b;
+}
+
+/* HEADER */
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.admin-header h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+  color: #14213d;
+}
+
+.admin-header p {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.admin-header button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-header button:hover {
+  background: #1d4ed8;
+}
+
+/* STATISTICS CARDS */
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.admin-stat-card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e8edf5;
+  transition: 0.3s;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.07);
+}
+
+.admin-stat-card h3 {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 15px;
+}
+
+.admin-stat-card h2 {
+  font-size: 32px;
+  color: #1e293b;
+}
+
+/* COMPLAINTS SECTION */
+
+.admin-complaints {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  border: 1px solid #e8edf5;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+.admin-complaints h2 {
+  font-size: 21px;
+  margin-bottom: 25px;
+  color: #14213d;
+}
+
+/* TABLE */
+
+.admin-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+}
+
+.admin-table th {
+  background: #f1f5f9;
+  color: #475569;
+  text-align: left;
+  padding: 16px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-table td {
+  padding: 17px 14px;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.7;
+}
+
+.admin-table tr:hover {
+  background: #f8fafc;
+}
+
+.admin-table td strong {
+  color: #1e293b;
+}
+
+/* STATUS DROPDOWN */
+
+.admin-table select {
+  padding: 9px 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 7px;
+  background: white;
+  color: #334155;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.admin-table select:focus {
+  border-color: #2563eb;
+}
+
+/* ERROR MESSAGE */
+
+.admin-error {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+  .admin-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-dashboard {
+    padding: 20px 14px;
+  }
+
+  .admin-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-header h1 {
+    font-size: 25px;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stat-card {
+    padding: 20px;
+  }
+
+  .admin-complaints {
+    padding: 15px;
+  }
+}

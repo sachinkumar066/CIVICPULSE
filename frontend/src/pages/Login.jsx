@@ -73,8 +73,12 @@ function Login() {
 
       console.log("Login Successful:", data);
 
-      // Redirect to Dashboard
-      navigate("/dashboard");
+      // Role Based Redirect
+      if (data.user?.role === "admin") {
+        navigate("/admin-dashboard");
+      } else {
+        navigate("/dashboard");
+      }
 
     } catch (error) {
       setMessage(error.message || "Something went wrong");

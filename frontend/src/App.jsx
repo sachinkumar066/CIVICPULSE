@@ -23,6 +23,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Login from "./pages/Login.jsx";
 import ComplaintDetails from "./pages/ComplaintDetails.jsx";
 import MyComplaints from "./pages/MyComplaints.jsx";
+import AdminDashboard from "./pages/AdminDashboard.jsx";
 import "./App.css";
 
 function HomePage() {
@@ -620,6 +621,8 @@ function App() {
       <Route path="/my-complaints" element={<MyComplaints />} />
 
      <Route path="/complaint/:id" element={<ComplaintDetails />} />
+
+    <Route path="/admin-dashboard" element={<AdminDashboard />} />
 
      <Route path="/register" element={<Register />} />
     </Routes>
