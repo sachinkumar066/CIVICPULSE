@@ -17,6 +17,7 @@ import {
   HeartHandshake,
 } from "lucide-react";
 
+import ProtectedRoute from "./ProtectedRoute.jsx";
 import SubmitComplaint from "./pages/SubmitComplaint.jsx";
 import Register from "./pages/Register.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -622,7 +623,11 @@ function App() {
 
      <Route path="/complaint/:id" element={<ComplaintDetails />} />
 
-    <Route path="/admin-dashboard" element={<AdminDashboard />} />
+    <Route element={<ProtectedRoute allowedRole="admin" />}>
+    
+    <Route
+    path="/admin-dashboard"element={<AdminDashboard />}/>
+   </Route>
 
      <Route path="/register" element={<Register />} />
     </Routes>
