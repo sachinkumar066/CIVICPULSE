@@ -5,6 +5,9 @@ function AdminDashboard() {
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [updatingId, setUpdatingId] = useState(null);
 
   const token = localStorage.getItem("token");
 
@@ -46,6 +49,9 @@ function AdminDashboard() {
   // Update Complaint Status
   const updateStatus = async (id, status) => {
     try {
+      setUpdatingId(id);
+      setMessage("");
+
       const response = await fetch(
         `http://localhost:5000/api/complaints/${id}/status`,
         {
@@ -67,15 +73,20 @@ function AdminDashboard() {
       setComplaints((previous) =>
         previous.map((complaint) =>
           complaint._id === id
-            ? { ...complaint, status: data.complaint.status }
+            ? {
+                ...complaint,
+                status: data.complaint.status,
+              }
             : complaint
         )
       );
 
-      alert("Complaint status updated successfully!");
+      setMessage("Complaint status updated successfully!");
 
     } catch (error) {
-      alert(error.message);
+      setMessage(error.message);
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -94,8 +105,28 @@ function AdminDashboard() {
     (c) => c.status === "Resolved"
   ).length;
 
+  // Search and Filter
+  const filteredComplaints = complaints.filter((complaint) => {
+    const searchText = search.toLowerCase();
+
+    const matchesSearch =
+      complaint.title?.toLowerCase().includes(searchText) ||
+      complaint.category?.toLowerCase().includes(searchText) ||
+      complaint.location?.toLowerCase().includes(searchText) ||
+      complaint.user?.name?.toLowerCase().includes(searchText) ||
+      complaint.user?.email?.toLowerCase().includes(searchText);
+
+    const matchesStatus =
+      statusFilter === "All" ||
+      complaint.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
   return (
     <div className="admin-dashboard">
+
+      {/* Dashboard Header */}
 
       <header className="admin-header">
         <div>
@@ -103,51 +134,109 @@ function AdminDashboard() {
           <p>Manage and monitor citizen complaints.</p>
         </div>
 
-        <button onClick={fetchComplaints}>
-          Refresh Complaints
+        <button
+          onClick={fetchComplaints}
+          disabled={loading}
+        >
+          {loading ? "Refreshing..." : "↻ Refresh Complaints"}
         </button>
       </header>
 
+      {/* Notification */}
+
       {message && (
-        <p className="admin-error">{message}</p>
+        <div
+          className={
+            message.includes("successfully")
+              ? "admin-success"
+              : "admin-error"
+          }
+        >
+          {message}
+        </div>
       )}
 
-      {/* Statistics */}
+      {/* Statistics Cards */}
 
-      <div className="admin-stats">
+      <section className="admin-stats">
 
         <div className="admin-stat-card">
           <h3>Total Complaints</h3>
           <h2>{totalComplaints}</h2>
+          <p>All registered complaints</p>
         </div>
 
         <div className="admin-stat-card">
           <h3>Pending</h3>
           <h2>{pendingComplaints}</h2>
+          <p>Awaiting action</p>
         </div>
 
         <div className="admin-stat-card">
           <h3>In Progress</h3>
           <h2>{inProgressComplaints}</h2>
+          <p>Currently being processed</p>
         </div>
 
         <div className="admin-stat-card">
           <h3>Resolved</h3>
           <h2>{resolvedComplaints}</h2>
+          <p>Successfully completed</p>
         </div>
 
-      </div>
+      </section>
 
-      {/* Complaints Table */}
+      {/* Complaints Management */}
 
-      <div className="admin-complaints">
+      <section className="admin-complaints">
 
-        <h2>All Citizen Complaints</h2>
+        <div className="admin-complaints-header">
+          <div>
+            <h2>All Citizen Complaints</h2>
+            <p>View, search and manage complaints.</p>
+          </div>
+
+          <span>
+            Showing {filteredComplaints.length} of {totalComplaints}
+          </span>
+        </div>
+
+        {/* Search and Filter */}
+
+        <div className="admin-filters">
+
+          <input
+            type="text"
+            placeholder="Search by title, category, location or citizen..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="All">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+
+        </div>
+
+        {/* Complaints Table */}
 
         {loading ? (
+
           <p>Loading complaints...</p>
-        ) : complaints.length === 0 ? (
-          <p>No complaints found.</p>
+
+        ) : filteredComplaints.length === 0 ? (
+
+          <div className="admin-empty">
+            <h3>No Complaints Found</h3>
+            <p>Try changing your search or filter.</p>
+          </div>
+
         ) : (
 
           <div className="admin-table-wrapper">
@@ -167,7 +256,7 @@ function AdminDashboard() {
 
               <tbody>
 
-                {complaints.map((complaint) => (
+                {filteredComplaints.map((complaint) => (
 
                   <tr key={complaint._id}>
 
@@ -183,17 +272,31 @@ function AdminDashboard() {
                       <strong>
                         {complaint.user?.name || "N/A"}
                       </strong>
+
                       <br />
+
                       {complaint.user?.email || "N/A"}
+
                       <br />
+
                       {complaint.user?.phone || "N/A"}
                     </td>
 
-                    <td>{complaint.status}</td>
+                    <td>
+                      <span
+                        className={`admin-status ${complaint.status
+                          ?.toLowerCase()
+                          .replace(" ", "-")}`}
+                      >
+                        {complaint.status}
+                      </span>
+                    </td>
 
                     <td>
+
                       <select
                         value={complaint.status}
+                        disabled={updatingId === complaint._id}
                         onChange={(e) =>
                           updateStatus(
                             complaint._id,
@@ -205,6 +308,11 @@ function AdminDashboard() {
                         <option value="In Progress">In Progress</option>
                         <option value="Resolved">Resolved</option>
                       </select>
+
+                      {updatingId === complaint._id && (
+                        <small> Updating...</small>
+                      )}
+
                     </td>
 
                   </tr>
@@ -219,7 +327,7 @@ function AdminDashboard() {
 
         )}
 
-      </div>
+      </section>
 
     </div>
   );

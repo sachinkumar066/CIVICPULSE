@@ -11,6 +11,8 @@ import {
   ShieldCheck
 } from "lucide-react";
 
+import { apiRequest } from "../utils/api.js";
+
 import "./Login.css";
 
 function Login() {
@@ -39,22 +41,14 @@ function Login() {
     setMessage("");
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+      const data = await apiRequest(
+        "/auth/login",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(formData)
-        }
+          body: formData
+        },
+        true
       );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Login failed");
-      }
 
       if (!data.token) {
         throw new Error("Authentication token not received");
@@ -71,8 +65,6 @@ function Login() {
         );
       }
 
-      console.log("Login Successful:", data);
-
       // Role Based Redirect
       if (data.user?.role === "admin") {
         navigate("/admin-dashboard");
@@ -82,7 +74,6 @@ function Login() {
 
     } catch (error) {
       setMessage(error.message || "Something went wrong");
-      console.error("Login Error:", error);
 
     } finally {
       setLoading(false);

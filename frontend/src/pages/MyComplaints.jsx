@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { apiRequest } from "../utils/api.js";
 
 function MyComplaints() {
   const navigate = useNavigate();
@@ -11,29 +12,7 @@ function MyComplaints() {
   useEffect(() => {
     const fetchComplaints = async () => {
       try {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-          navigate("/login");
-          return;
-        }
-
-        const response = await fetch(
-          "http://localhost:5000/api/complaints/my",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Failed to fetch complaints");
-        }
+        const data = await apiRequest("/complaints/my");
 
         setComplaints(data.complaints || []);
       } catch (err) {
@@ -44,7 +23,7 @@ function MyComplaints() {
     };
 
     fetchComplaints();
-  }, [navigate]);
+  }, []);
 
   return (
     <div style={styles.container}>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
+import { apiRequest } from "../utils/api.js";
 
 function ComplaintDetails() {
   const { id } = useParams();
@@ -12,28 +13,7 @@ function ComplaintDetails() {
   useEffect(() => {
     const fetchComplaint = async () => {
       try {
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-          navigate("/login");
-          return;
-        }
-
-        const response = await fetch(
-          `http://localhost:5000/api/complaints/${id}`,
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Failed to fetch complaint");
-        }
+        const data = await apiRequest(`/complaints/${id}`);
 
         setComplaint(data.complaint);
       } catch (err) {
@@ -44,7 +24,7 @@ function ComplaintDetails() {
     };
 
     fetchComplaint();
-  }, [id, navigate]);
+  }, [id]);
 
   const getStatusColor = (status) => {
     if (status === "Resolved") {
@@ -59,14 +39,20 @@ function ComplaintDetails() {
   };
 
   if (loading) {
-    return <h2 style={{ textAlign: "center" }}>Loading complaint...</h2>;
+    return (
+      <h2 style={{ textAlign: "center" }}>
+        Loading complaint...
+      </h2>
+    );
   }
 
   if (error || !complaint) {
     return (
       <div style={styles.container}>
         <h2>Complaint Not Found</h2>
+
         <p>{error || "Unable to find this complaint."}</p>
+
         <button onClick={() => navigate("/my-complaints")}>
           Back to My Complaints
         </button>
@@ -130,14 +116,20 @@ function ComplaintDetails() {
 
           <hr />
 
-          <h3 style={styles.trackingHeading}>Complaint Status Tracking</h3>
+          <h3 style={styles.trackingHeading}>
+            Complaint Status Tracking
+          </h3>
 
           <div style={styles.timeline}>
+
             <div style={styles.timelineItem}>
               <span style={styles.timelineDot}>✓</span>
+
               <div>
                 <strong>Complaint Submitted</strong>
-                <p>Your complaint has been successfully registered.</p>
+                <p>
+                  Your complaint has been successfully registered.
+                </p>
               </div>
             </div>
 
@@ -146,17 +138,21 @@ function ComplaintDetails() {
                 style={{
                   ...styles.timelineDot,
                   background:
-                    complaint.status === "Pending" ? "#f59e0b" : "#2563eb",
+                    complaint.status === "Pending"
+                      ? "#f59e0b"
+                      : "#2563eb",
                 }}
               >
                 {complaint.status === "Pending" ? "●" : "✓"}
               </span>
+
               <div>
                 <strong>
                   {complaint.status === "Pending"
                     ? "Pending Review"
                     : "In Progress"}
                 </strong>
+
                 <p>
                   {complaint.status === "Pending"
                     ? "Your complaint is waiting for review."
@@ -170,13 +166,17 @@ function ComplaintDetails() {
                 style={{
                   ...styles.timelineDot,
                   background:
-                    complaint.status === "Resolved" ? "#16a34a" : "#94a3b8",
+                    complaint.status === "Resolved"
+                      ? "#16a34a"
+                      : "#94a3b8",
                 }}
               >
                 {complaint.status === "Resolved" ? "✓" : "○"}
               </span>
+
               <div>
                 <strong>Complaint Resolved</strong>
+
                 <p>
                   {complaint.status === "Resolved"
                     ? "Your complaint has been resolved."
@@ -184,6 +184,7 @@ function ComplaintDetails() {
                 </p>
               </div>
             </div>
+
           </div>
 
         </div>

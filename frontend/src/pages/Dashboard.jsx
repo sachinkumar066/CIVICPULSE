@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiRequest } from "../utils/api.js";
 
 function Dashboard() {
   const navigate = useNavigate();
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const token = localStorage.getItem("token");
 
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,27 +20,7 @@ function Dashboard() {
   useEffect(() => {
     const fetchComplaints = async () => {
       try {
-        if (!token) {
-          navigate("/login");
-          return;
-        }
-
-        const response = await fetch(
-          "http://localhost:5000/api/complaints/my",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Failed to fetch complaints");
-        }
+        const data = await apiRequest("/complaints/my");
 
         setComplaints(data.complaints || []);
       } catch (err) {
@@ -51,7 +31,7 @@ function Dashboard() {
     };
 
     fetchComplaints();
-  }, [token, navigate]);
+  }, []);
 
   const pending = complaints.filter(
     (item) => item.status === "Pending"
