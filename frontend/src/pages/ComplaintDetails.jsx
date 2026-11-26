@@ -13,6 +13,9 @@ function ComplaintDetails() {
   useEffect(() => {
     const fetchComplaint = async () => {
       try {
+        setLoading(true);
+        setError("");
+
         const data = await apiRequest(`/complaints/${id}`);
 
         setComplaint(data.complaint);
@@ -27,38 +30,72 @@ function ComplaintDetails() {
   }, [id]);
 
   const getStatusColor = (status) => {
-    if (status === "Resolved") {
-      return { background: "#dcfce7", color: "#166534" };
-    }
+    switch (status) {
+      case "Resolved":
+        return {
+          background: "#dcfce7",
+          color: "#166534",
+        };
 
-    if (status === "In Progress") {
-      return { background: "#dbeafe", color: "#1d4ed8" };
-    }
+      case "In Progress":
+        return {
+          background: "#dbeafe",
+          color: "#1d4ed8",
+        };
 
-    return { background: "#fef3c7", color: "#92400e" };
+      default:
+        return {
+          background: "#fef3c7",
+          color: "#92400e",
+        };
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "Date unavailable";
+
+    return new Date(date).toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
   };
 
   if (loading) {
     return (
-      <h2 style={{ textAlign: "center" }}>
-        Loading complaint...
-      </h2>
+      <div style={styles.center}>
+        <h2>Loading complaint...</h2>
+      </div>
     );
   }
 
   if (error || !complaint) {
     return (
       <div style={styles.container}>
-        <h2>Complaint Not Found</h2>
+        <div style={styles.content}>
+          <h2>Complaint Not Found</h2>
 
-        <p>{error || "Unable to find this complaint."}</p>
+          <p>{error || "Unable to find this complaint."}</p>
 
-        <button onClick={() => navigate("/my-complaints")}>
-          Back to My Complaints
-        </button>
+          <button
+            style={styles.backButton}
+            onClick={() => navigate("/my-complaints")}
+          >
+            Back to My Complaints
+          </button>
+        </div>
       </div>
     );
   }
+
+  // Status History
+  const history = [...(complaint.statusHistory || [])].sort(
+    (a, b) => new Date(a.updatedAt) - new Date(b.updatedAt)
+  );
+
+  // Admin Remarks
+  const remarks = [...(complaint.adminRemarks || [])].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+  );
 
   return (
     <div style={styles.container}>
@@ -70,10 +107,12 @@ function ComplaintDetails() {
 
         <h1 style={styles.heading}>Complaint Details</h1>
 
+        {/* COMPLAINT INFORMATION */}
+
         <div style={styles.card}>
 
           <div style={styles.header}>
-            <h2>{complaint.title}</h2>
+            <h2 style={styles.title}>{complaint.title}</h2>
 
             <span
               style={{
@@ -85,109 +124,168 @@ function ComplaintDetails() {
             </span>
           </div>
 
-          <hr />
+          <hr style={styles.divider} />
 
           <div style={styles.info}>
-            <p><strong>Complaint ID:</strong></p>
+            <strong>Complaint ID</strong>
             <p style={styles.id}>{complaint._id}</p>
           </div>
 
           <div style={styles.info}>
-            <p><strong>Category:</strong></p>
+            <strong>Category</strong>
             <p>{complaint.category}</p>
           </div>
 
           <div style={styles.info}>
-            <p><strong>Location:</strong></p>
+            <strong>Location</strong>
             <p>{complaint.location}</p>
           </div>
 
           <div style={styles.info}>
-            <p><strong>Description:</strong></p>
+            <strong>Description</strong>
             <p>{complaint.description}</p>
           </div>
 
           <div style={styles.info}>
-            <p><strong>Submitted On:</strong></p>
-            <p>
-              {new Date(complaint.createdAt).toLocaleString("en-IN")}
-            </p>
+            <strong>Submitted On</strong>
+            <p>{formatDate(complaint.createdAt)}</p>
           </div>
 
-          <hr />
-
-          <h3 style={styles.trackingHeading}>
-            Complaint Status Tracking
-          </h3>
-
-          <div style={styles.timeline}>
-
-            <div style={styles.timelineItem}>
-              <span style={styles.timelineDot}>✓</span>
-
-              <div>
-                <strong>Complaint Submitted</strong>
-                <p>
-                  Your complaint has been successfully registered.
-                </p>
-              </div>
-            </div>
-
-            <div style={styles.timelineItem}>
-              <span
-                style={{
-                  ...styles.timelineDot,
-                  background:
-                    complaint.status === "Pending"
-                      ? "#f59e0b"
-                      : "#2563eb",
-                }}
-              >
-                {complaint.status === "Pending" ? "●" : "✓"}
-              </span>
-
-              <div>
-                <strong>
-                  {complaint.status === "Pending"
-                    ? "Pending Review"
-                    : "In Progress"}
-                </strong>
-
-                <p>
-                  {complaint.status === "Pending"
-                    ? "Your complaint is waiting for review."
-                    : "Your complaint is being processed."}
-                </p>
-              </div>
-            </div>
-
-            <div style={styles.timelineItem}>
-              <span
-                style={{
-                  ...styles.timelineDot,
-                  background:
-                    complaint.status === "Resolved"
-                      ? "#16a34a"
-                      : "#94a3b8",
-                }}
-              >
-                {complaint.status === "Resolved" ? "✓" : "○"}
-              </span>
-
-              <div>
-                <strong>Complaint Resolved</strong>
-
-                <p>
-                  {complaint.status === "Resolved"
-                    ? "Your complaint has been resolved."
-                    : "This step is not completed yet."}
-                </p>
-              </div>
-            </div>
-
+          <div style={styles.info}>
+            <strong>Last Updated</strong>
+            <p>{formatDate(complaint.updatedAt)}</p>
           </div>
 
         </div>
+
+        {/* STATUS HISTORY */}
+
+        <div style={styles.card}>
+
+          <h2 style={styles.sectionHeading}>
+            Complaint Status History
+          </h2>
+
+          {history.length > 0 ? (
+
+            <div style={styles.timeline}>
+
+              {history.map((item, index) => (
+
+                <div key={item._id || index} style={styles.timelineItem}>
+
+                  <div style={styles.timelineMarker}>
+                    <span style={styles.timelineDot}>✓</span>
+
+                    {index !== history.length - 1 && (
+                      <div style={styles.timelineLine}></div>
+                    )}
+                  </div>
+
+                  <div style={styles.timelineContent}>
+
+                    <div style={styles.historyHeader}>
+                      <span
+                        style={{
+                          ...styles.historyStatus,
+                          ...getStatusColor(item.status),
+                        }}
+                      >
+                        {item.status}
+                      </span>
+
+                      <span style={styles.date}>
+                        {formatDate(item.updatedAt)}
+                      </span>
+                    </div>
+
+                    <p style={styles.note}>
+                      {item.note || `Status changed to ${item.status}`}
+                    </p>
+
+                    {item.updatedBy?.name && (
+                      <p style={styles.adminName}>
+                        Updated by: {item.updatedBy.name}
+                      </p>
+                    )}
+
+                  </div>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          ) : (
+
+            <div style={styles.empty}>
+              <p>No status history available yet.</p>
+              <small>
+                Status updates will appear here when the complaint is updated.
+              </small>
+            </div>
+
+          )}
+
+        </div>
+
+        {/* ADMIN REMARKS */}
+
+        <div style={styles.card}>
+
+          <h2 style={styles.sectionHeading}>
+            Admin Remarks & Updates
+          </h2>
+
+          {remarks.length > 0 ? (
+
+            <div>
+
+              {remarks.map((remark, index) => (
+
+                <div
+                  key={remark._id || index}
+                  style={styles.remarkCard}
+                >
+
+                  <div style={styles.remarkHeader}>
+                    <strong>Admin Update</strong>
+
+                    <span style={styles.date}>
+                      {formatDate(remark.createdAt)}
+                    </span>
+                  </div>
+
+                  <p style={styles.remarkMessage}>
+                    {remark.message}
+                  </p>
+
+                  {remark.admin?.name && (
+                    <small style={styles.adminName}>
+                      Posted by: {remark.admin.name}
+                    </small>
+                  )}
+
+                </div>
+
+              ))}
+
+            </div>
+
+          ) : (
+
+            <div style={styles.empty}>
+              <p>No admin remarks available yet.</p>
+              <small>
+                Admin updates will appear here.
+              </small>
+            </div>
+
+          )}
+
+        </div>
+
       </div>
     </div>
   );
@@ -204,6 +302,13 @@ const styles = {
   content: {
     maxWidth: "850px",
     margin: "auto",
+  },
+
+  center: {
+    minHeight: "60vh",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   backLink: {
@@ -223,6 +328,7 @@ const styles = {
     padding: "25px",
     borderRadius: "12px",
     boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
+    marginBottom: "25px",
   },
 
   header: {
@@ -233,11 +339,22 @@ const styles = {
     gap: "15px",
   },
 
+  title: {
+    color: "#1e293b",
+    margin: 0,
+  },
+
   status: {
     padding: "8px 15px",
     borderRadius: "20px",
     fontWeight: "bold",
     fontSize: "13px",
+  },
+
+  divider: {
+    border: "none",
+    borderTop: "1px solid #e2e8f0",
+    margin: "20px 0",
   },
 
   info: {
@@ -250,24 +367,30 @@ const styles = {
     wordBreak: "break-all",
   },
 
-  trackingHeading: {
+  sectionHeading: {
     color: "#1e3a8a",
-    marginTop: "25px",
+    marginTop: 0,
+    marginBottom: "25px",
   },
 
   timeline: {
-    marginTop: "25px",
+    marginTop: "15px",
   },
 
   timelineItem: {
     display: "flex",
     gap: "15px",
-    marginBottom: "25px",
-    alignItems: "flex-start",
+    marginBottom: "20px",
+  },
+
+  timelineMarker: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
   },
 
   timelineDot: {
-    minWidth: "30px",
+    width: "30px",
     height: "30px",
     borderRadius: "50%",
     background: "#16a34a",
@@ -276,6 +399,86 @@ const styles = {
     alignItems: "center",
     justifyContent: "center",
     fontWeight: "bold",
+  },
+
+  timelineLine: {
+    width: "2px",
+    flex: 1,
+    minHeight: "35px",
+    background: "#cbd5e1",
+  },
+
+  timelineContent: {
+    flex: 1,
+    paddingBottom: "15px",
+  },
+
+  historyHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "10px",
+  },
+
+  historyStatus: {
+    padding: "6px 12px",
+    borderRadius: "15px",
+    fontWeight: "bold",
+    fontSize: "13px",
+  },
+
+  date: {
+    color: "#64748b",
+    fontSize: "12px",
+  },
+
+  note: {
+    color: "#334155",
+    lineHeight: "1.6",
+    marginTop: "12px",
+  },
+
+  adminName: {
+    color: "#64748b",
+  },
+
+  empty: {
+    background: "#f8fafc",
+    padding: "20px",
+    borderRadius: "8px",
+    color: "#64748b",
+  },
+
+  remarkCard: {
+    background: "#f8fafc",
+    border: "1px solid #e2e8f0",
+    borderRadius: "10px",
+    padding: "18px",
+    marginBottom: "15px",
+  },
+
+  remarkHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: "10px",
+    color: "#1e3a8a",
+  },
+
+  remarkMessage: {
+    color: "#334155",
+    lineHeight: "1.7",
+    marginTop: "15px",
+  },
+
+  backButton: {
+    background: "#2563eb",
+    color: "#fff",
+    padding: "10px 18px",
+    border: "none",
+    borderRadius: "6px",
+    cursor: "pointer",
   },
 };
 

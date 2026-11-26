@@ -33,7 +33,53 @@ const complaintSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true
-    }
+    },
+
+    // Complaint Status History
+    statusHistory: [
+      {
+        status: {
+          type: String,
+          enum: ["Pending", "In Progress", "Resolved"]
+        },
+
+        updatedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User"
+        },
+
+        note: {
+          type: String,
+          trim: true
+        },
+
+        updatedAt: {
+          type: Date,
+          default: Date.now
+        }
+      }
+    ],
+
+    // Admin Remarks
+    adminRemarks: [
+      {
+        message: {
+          type: String,
+          required: true,
+          trim: true
+        },
+
+        admin: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User"
+        },
+
+        createdAt: {
+          type: Date,
+          default: Date.now
+        }
+      }
+    ]
   },
   { timestamps: true }
 );
