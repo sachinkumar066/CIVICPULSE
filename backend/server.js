@@ -28,8 +28,8 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-// Body Parser
-app.use(express.json());
+// Body Parser with 10KB Request Size Limit
+app.use(express.json({ limit: "10kb" }));
 
 // Home API
 app.get("/", (req, res) => {
