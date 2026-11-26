@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 
@@ -10,7 +11,19 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+// Security Middleware
+app.use(helmet());
+
+// CORS Security Configuration
+const corsOptions = {
+  origin: "http://localhost:5173",
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
+
+// Body Parser
 app.use(express.json());
 
 // Home API
