@@ -25,6 +25,7 @@ import Login from "./pages/Login.jsx";
 import ComplaintDetails from "./pages/ComplaintDetails.jsx";
 import MyComplaints from "./pages/MyComplaints.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
+import AdminComplaintDetails from "./pages/AdminComplaintDetails.jsx";
 import "./App.css";
 
 function HomePage() {
@@ -133,7 +134,6 @@ function HomePage() {
         </div>
       </nav>
 
-
       {/* HERO SECTION */}
 
       <section className="hero-section" id="home">
@@ -186,7 +186,6 @@ function HomePage() {
 
           </div>
 
-
           {/* DASHBOARD PREVIEW */}
 
           <div className="hero-dashboard">
@@ -205,7 +204,6 @@ function HomePage() {
 
             </div>
 
-
             <div className="dashboard-stats">
 
               <div className="stat-card">
@@ -219,7 +217,6 @@ function HomePage() {
                 </div>
               </div>
 
-
               <div className="stat-card">
                 <div className="stat-icon green">
                   <CheckCircle size={21} />
@@ -231,7 +228,6 @@ function HomePage() {
                 </div>
               </div>
 
-
               <div className="stat-card">
                 <div className="stat-icon orange">
                   <Clock size={21} />
@@ -242,7 +238,6 @@ function HomePage() {
                   <p>In Progress</p>
                 </div>
               </div>
-
 
               <div className="stat-card">
                 <div className="stat-icon red">
@@ -256,7 +251,6 @@ function HomePage() {
               </div>
 
             </div>
-
 
             {/* MAP PREVIEW */}
 
@@ -293,7 +287,6 @@ function HomePage() {
 
             </div>
 
-
             {/* RECENT ACTIVITY */}
 
             <div className="recent-activity">
@@ -318,7 +311,6 @@ function HomePage() {
                 </span>
               </div>
 
-
               <div className="activity-item">
                 <div className="activity-icon green">
                   <CheckCircle size={17} />
@@ -341,7 +333,6 @@ function HomePage() {
         </div>
 
       </section>
-
 
       {/* FEATURES SECTION */}
 
@@ -366,7 +357,6 @@ function HomePage() {
             </p>
 
           </div>
-
 
           <div className="features-grid">
 
@@ -396,7 +386,6 @@ function HomePage() {
 
       </section>
 
-
       {/* HOW IT WORKS */}
 
       <section
@@ -424,7 +413,6 @@ function HomePage() {
 
           </div>
 
-
           <div className="steps-grid">
 
             {steps.map((step, index) => (
@@ -448,7 +436,6 @@ function HomePage() {
         </div>
 
       </section>
-
 
       {/* ABOUT SECTION */}
 
@@ -486,7 +473,6 @@ function HomePage() {
 
           </div>
 
-
           <div className="about-visual">
 
             <div className="about-main-icon">
@@ -508,7 +494,6 @@ function HomePage() {
         </div>
 
       </section>
-
 
       {/* CTA SECTION */}
 
@@ -535,7 +520,6 @@ function HomePage() {
 
       </section>
 
-
       {/* FOOTER */}
 
       <footer className="footer">
@@ -561,7 +545,6 @@ function HomePage() {
 
           </div>
 
-
           <div className="footer-links">
 
             <h4>Quick Links</h4>
@@ -573,7 +556,6 @@ function HomePage() {
 
           </div>
 
-
           <div className="footer-links">
 
             <h4>Account</h4>
@@ -584,7 +566,6 @@ function HomePage() {
           </div>
 
         </div>
-
 
         <div className="footer-bottom">
 
@@ -604,7 +585,6 @@ function HomePage() {
   );
 }
 
-
 // MAIN APP ROUTES
 
 function App() {
@@ -621,15 +601,31 @@ function App() {
 
       <Route path="/my-complaints" element={<MyComplaints />} />
 
-     <Route path="/complaint/:id" element={<ComplaintDetails />} />
+      <Route
+        path="/complaint/:id"
+        element={<ComplaintDetails />}
+      />
 
-    <Route element={<ProtectedRoute allowedRole="admin" />}>
-    
-    <Route
-    path="/admin-dashboard"element={<AdminDashboard />}/>
-   </Route>
+      {/* ADMIN PROTECTED ROUTES */}
 
-     <Route path="/register" element={<Register />} />
+      <Route element={<ProtectedRoute allowedRole="admin" />}>
+
+        <Route
+          path="/admin-dashboard"
+          element={<AdminDashboard />}
+        />
+
+{/* ADMIN COMPLAINT DETAILS */}
+
+<Route
+  path="/admin/complaints/:id"
+  element={<AdminComplaintDetails />}
+/>
+
+      </Route>
+
+      <Route path="/register" element={<Register />} />
+
     </Routes>
   );
 }

@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
+  const navigate = useNavigate();
+
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -45,6 +48,11 @@ function AdminDashboard() {
   useEffect(() => {
     fetchComplaints();
   }, []);
+
+  // Navigate to Complaint Details
+  const viewDetails = (id) => {
+    navigate(`/admin/complaints/${id}`);
+  };
 
   // Update Complaint Status
   const updateStatus = async (id, status) => {
@@ -251,6 +259,7 @@ function AdminDashboard() {
                   <th>Citizen Details</th>
                   <th>Status</th>
                   <th>Update Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
 
@@ -313,6 +322,15 @@ function AdminDashboard() {
                         <small> Updating...</small>
                       )}
 
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => viewDetails(complaint._id)}
+                      >
+                        View Details
+                      </button>
                     </td>
 
                   </tr>
