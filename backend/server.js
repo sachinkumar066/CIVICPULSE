@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
+import dns from "node:dns";
+
 import connectDB from "./config/db.js";
 
 import authRoutes from "./routes/authRoutes.js";
@@ -16,12 +18,20 @@ dotenv.config();
 
 const app = express();
 
+// Google DNS workaround for MongoDB Atlas SRV lookup
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 // Security Middleware
 app.use(helmet());
 
 // CORS Security Configuration
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL
+].filter(Boolean);
+
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: allowedOrigins,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
