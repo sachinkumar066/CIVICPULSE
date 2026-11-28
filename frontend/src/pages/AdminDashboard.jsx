@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
+import { apiRequest } from "../utils/api.js";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -31,29 +32,13 @@ function AdminDashboard() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [updatingId, setUpdatingId] = useState(null);
 
-  const token = localStorage.getItem("token");
-
   // Fetch All Complaints
   const fetchComplaints = async () => {
     try {
       setLoading(true);
       setMessage("");
 
-      const response = await fetch(
-        "http://localhost:5000/api/complaints/admin/all",
-        {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to fetch complaints");
-      }
+      const data = await apiRequest("/complaints/admin/all");
 
       setComplaints(data.complaints || []);
     } catch (error) {
@@ -78,23 +63,13 @@ function AdminDashboard() {
       setUpdatingId(id);
       setMessage("");
 
-      const response = await fetch(
-        `http://localhost:5000/api/complaints/${id}/status`,
+      const data = await apiRequest(
+        `/complaints/${id}/status`,
         {
           method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ status }),
+          body: { status },
         }
       );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Status update failed");
-      }
 
       setComplaints((previous) =>
         previous.map((complaint) =>
@@ -637,7 +612,6 @@ function AdminDashboard() {
 
       {/* Dashboard Header */}
       <header className="admin-topbar">
-
         <div className="admin-title">
           <div className="admin-title-icon">
             <LayoutDashboard size={25} />
@@ -657,7 +631,6 @@ function AdminDashboard() {
           <RefreshCw size={16} />
           {loading ? "Refreshing..." : "Refresh Complaints"}
         </button>
-
       </header>
 
       {/* Notification */}
@@ -681,7 +654,6 @@ function AdminDashboard() {
 
       {/* Statistics Cards */}
       <section className="stats-grid">
-
         <div className="stat-card stat-total">
           <div className="stat-top">
             <h3>Total Complaints</h3>
@@ -729,19 +701,19 @@ function AdminDashboard() {
           <h2>{resolvedComplaints}</h2>
           <p>Successfully completed</p>
         </div>
-
       </section>
 
       {/* Complaints Management */}
       <section className="complaints-panel">
-
         <div className="panel-heading">
-
           <div>
             <h2>
               <ClipboardList
                 size={19}
-                style={{ marginRight: 8, verticalAlign: "middle" }}
+                style={{
+                  marginRight: 8,
+                  verticalAlign: "middle",
+                }}
               />
               All Citizen Complaints
             </h2>
@@ -752,12 +724,10 @@ function AdminDashboard() {
           <span className="count-label">
             Showing {filteredComplaints.length} of {totalComplaints}
           </span>
-
         </div>
 
         {/* Search and Filter */}
         <div className="filter-row">
-
           <div className="search-box">
             <Search size={17} />
 
@@ -779,31 +749,23 @@ function AdminDashboard() {
             <option value="In Progress">In Progress</option>
             <option value="Resolved">Resolved</option>
           </select>
-
         </div>
 
         {/* Complaints Table */}
         {loading ? (
-
           <div className="loading-state">
             <LoaderCircle size={30} />
             <p>Loading complaints...</p>
           </div>
-
         ) : filteredComplaints.length === 0 ? (
-
           <div className="empty-state">
             <Filter size={35} />
             <h3>No Complaints Found</h3>
             <p>Try changing your search or filter.</p>
           </div>
-
         ) : (
-
           <div className="table-container">
-
             <table className="complaint-table">
-
               <thead>
                 <tr>
                   <th>Complaint</th>
@@ -817,11 +779,8 @@ function AdminDashboard() {
               </thead>
 
               <tbody>
-
                 {filteredComplaints.map((complaint) => (
-
                   <tr key={complaint._id}>
-
                     <td>
                       <div className="complaint-name">
                         {complaint.title}
@@ -839,11 +798,13 @@ function AdminDashboard() {
 
                     <td>
                       <div className="citizen-info">
-
                         <strong>
                           <User
                             size={12}
-                            style={{ marginRight: 5, verticalAlign: "middle" }}
+                            style={{
+                              marginRight: 5,
+                              verticalAlign: "middle",
+                            }}
                           />
                           {complaint.user?.name || "N/A"}
                         </strong>
@@ -853,7 +814,10 @@ function AdminDashboard() {
                         <small>
                           <Mail
                             size={11}
-                            style={{ marginRight: 5, verticalAlign: "middle" }}
+                            style={{
+                              marginRight: 5,
+                              verticalAlign: "middle",
+                            }}
                           />
                           {complaint.user?.email || "N/A"}
                         </small>
@@ -863,11 +827,13 @@ function AdminDashboard() {
                         <small>
                           <Phone
                             size={11}
-                            style={{ marginRight: 5, verticalAlign: "middle" }}
+                            style={{
+                              marginRight: 5,
+                              verticalAlign: "middle",
+                            }}
                           />
                           {complaint.user?.phone || "N/A"}
                         </small>
-
                       </div>
                     </td>
 
@@ -882,7 +848,6 @@ function AdminDashboard() {
                     </td>
 
                     <td>
-
                       <select
                         className="status-select"
                         value={complaint.status}
@@ -904,35 +869,28 @@ function AdminDashboard() {
                           Updating...
                         </small>
                       )}
-
                     </td>
 
                     <td>
                       <button
                         type="button"
                         className="view-btn"
-                        onClick={() => viewDetails(complaint._id)}
+                        onClick={() =>
+                          viewDetails(complaint._id)
+                        }
                       >
                         <Eye size={14} />
                         View Details
                         <ArrowUpRight size={13} />
                       </button>
                     </td>
-
                   </tr>
-
                 ))}
-
               </tbody>
-
             </table>
-
           </div>
-
         )}
-
       </section>
-
     </div>
   );
 }
