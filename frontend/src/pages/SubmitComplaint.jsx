@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { apiRequest } from "../utils/api.js";
 
 function SubmitComplaint() {
   const navigate = useNavigate();
@@ -28,33 +29,19 @@ function SubmitComplaint() {
     setMessage("");
 
     try {
-      const token = localStorage.getItem("token");
+      await apiRequest("/complaints", {
+        method: "POST",
+        body: formData,
+      });
 
-      const response = await fetch(
-        "http://localhost:5000/api/complaints",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(formData),
-        }
-      );
+      setMessage("Complaint submitted successfully!");
 
-      const data = await response.json();
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 1500);
 
-      if (response.ok) {
-        setMessage("Complaint submitted successfully!");
-
-        setTimeout(() => {
-          navigate("/dashboard");
-        }, 1500);
-      } else {
-        setMessage(data.message || "Failed to submit complaint.");
-      }
     } catch (error) {
-      setMessage("Server error. Please try again.");
+      setMessage(error.message || "Failed to submit complaint.");
     } finally {
       setLoading(false);
     }
