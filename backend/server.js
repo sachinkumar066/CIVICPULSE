@@ -18,27 +18,34 @@ dotenv.config();
 
 const app = express();
 
-// Google DNS workaround for MongoDB Atlas SRV lookup
+// Google DNS workaround for MongoDB Atlas
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 // Security Middleware
 app.use(helmet());
 
-// CORS Security Configuration
+// Allowed Frontend Origins
 const allowedOrigins = [
   "http://localhost:5173",
-  process.env.CLIENT_URL
+  "https://civicpulse-frontend-five.vercel.app",
+  process.env.CLIENT_URL?.replace(/\/+$/, "")
 ].filter(Boolean);
 
+// CORS Configuration
 const corsOptions = {
   origin: allowedOrigins,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204
 };
 
+// Apply CORS before routes
 app.use(cors(corsOptions));
 
-// Body Parser with 10KB Request Size Limit
+// Handle Preflight Requests
+app.options(/.*/, cors(corsOptions));
+
+// Body Parser
 app.use(express.json({ limit: "10kb" }));
 
 // Home API
@@ -55,10 +62,10 @@ app.use("/api/auth", authRoutes);
 // Complaint Routes
 app.use("/api/complaints", complaintRoutes);
 
-// 404 Not Found Middleware
+// 404 Middleware
 app.use(notFound);
 
-// Centralized Error Handler
+// Error Handler
 app.use(errorHandler);
 
 // Start Server
