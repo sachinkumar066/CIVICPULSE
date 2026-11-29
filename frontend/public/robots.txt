@@ -1,4 +1,23 @@
-User-agent: *
-Allow: /
+<?xml version="1.0" encoding="UTF-8"?>
 
-Sitemap: https://civicpulse-frontend-five.vercel.app/sitemap.xml
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://civicpulse-frontend-five.vercel.app/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <url>
+    <loc>https://civicpulse-frontend-five.vercel.app/#features</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://civicpulse-frontend-five.vercel.app/#about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+</urlset>
