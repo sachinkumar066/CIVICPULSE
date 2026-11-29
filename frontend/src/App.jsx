@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 
 import {
@@ -7,6 +8,7 @@ import {
   Users,
   ArrowRight,
   Menu,
+  X,
   CheckCircle,
   Clock,
   AlertTriangle,
@@ -29,6 +31,12 @@ import AdminComplaintDetails from "./pages/AdminComplaintDetails.jsx";
 import "./App.css";
 
 function HomePage() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+  };
+
   const features = [
     {
       icon: <MapPin size={28} />,
@@ -103,7 +111,7 @@ function HomePage() {
       <nav className="navbar">
         <div className="nav-container">
 
-          <Link to="/" className="logo">
+          <Link to="/" className="logo" onClick={closeMenu}>
             <div className="logo-icon">
               <Building2 size={25} />
             </div>
@@ -128,6 +136,53 @@ function HomePage() {
             <Link to="/register" className="get-started-btn">
               Get Started
               <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          {/* MOBILE MENU BUTTON */}
+
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
+          >
+            {isMenuOpen ? <X size={25} /> : <Menu size={25} />}
+          </button>
+
+        </div>
+
+        {/* MOBILE NAVIGATION */}
+
+        <div
+          id="mobile-navigation"
+          className={`mobile-nav ${isMenuOpen ? "open" : ""}`}
+        >
+          <a href="#home" onClick={closeMenu}>
+            Home
+          </a>
+
+          <a href="#features" onClick={closeMenu}>
+            Features
+          </a>
+
+          <a href="#how-it-works" onClick={closeMenu}>
+            How It Works
+          </a>
+
+          <a href="#about" onClick={closeMenu}>
+            About
+          </a>
+
+          <div className="mobile-nav-buttons">
+            <Link to="/login" onClick={closeMenu}>
+              Login
+            </Link>
+
+            <Link to="/register" onClick={closeMenu}>
+              Get Started <ArrowRight size={16} />
             </Link>
           </div>
 
@@ -161,7 +216,7 @@ function HomePage() {
 
             <div className="hero-buttons">
 
-              <Link to="/login" className="primary-btn">
+              <Link to="/register" className="primary-btn">
                 Get Started
                 <ArrowRight size={19} />
               </Link>
@@ -194,12 +249,12 @@ function HomePage() {
 
               <div>
                 <h3>City Overview</h3>
-                <p>Dashboard Analytics</p>
+                <p>Dashboard Analytics · Sample Data</p>
               </div>
 
               <div className="dashboard-status">
                 <span></span>
-                Live
+                Demo Preview
               </div>
 
             </div>
@@ -258,7 +313,7 @@ function HomePage() {
 
               <div className="map-heading">
                 <h4>City Issue Map</h4>
-                <span>View All</span>
+                <span>Demo Map</span>
               </div>
 
               <div className="map-content">
@@ -292,8 +347,8 @@ function HomePage() {
             <div className="recent-activity">
 
               <div className="activity-heading">
-                <h4>Recent Activity</h4>
-                <span>See All</span>
+                <h4>Sample Recent Activity</h4>
+                <span>Demo Data</span>
               </div>
 
               <div className="activity-item">
@@ -303,7 +358,7 @@ function HomePage() {
 
                 <div className="activity-info">
                   <h5>Road Damage Reported</h5>
-                  <p>Central Market · 10 min ago</p>
+                  <p>Central Market · Sample Activity</p>
                 </div>
 
                 <span className="activity-pending">
@@ -318,7 +373,7 @@ function HomePage() {
 
                 <div className="activity-info">
                   <h5>Garbage Issue Resolved</h5>
-                  <p>Ward 12 · 30 min ago</p>
+                  <p>Ward 12 · Sample Activity</p>
                 </div>
 
                 <span className="activity-resolved">
@@ -388,10 +443,7 @@ function HomePage() {
 
       {/* HOW IT WORKS */}
 
-      <section
-        className="how-section"
-        id="how-it-works"
-      >
+      <section className="how-section" id="how-it-works">
 
         <div className="section-container">
 
@@ -466,7 +518,7 @@ function HomePage() {
               technology.
             </p>
 
-            <Link to="/login" className="primary-btn">
+            <Link to="/register" className="primary-btn">
               Join CivicPulse
               <ArrowRight size={18} />
             </Link>
@@ -511,7 +563,7 @@ function HomePage() {
             contribute to a better community.
           </p>
 
-          <Link to="/login" className="cta-button">
+          <Link to="/register" className="cta-button">
             Get Started Today
             <ArrowRight size={18} />
           </Link>
@@ -615,12 +667,10 @@ function App() {
           element={<AdminDashboard />}
         />
 
-{/* ADMIN COMPLAINT DETAILS */}
-
-<Route
-  path="/admin/complaints/:id"
-  element={<AdminComplaintDetails />}
-/>
+        <Route
+          path="/admin/complaints/:id"
+          element={<AdminComplaintDetails />}
+        />
 
       </Route>
 
