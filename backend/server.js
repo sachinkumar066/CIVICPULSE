@@ -16,39 +16,80 @@ import {
 
 dotenv.config();
 
-const app = express();
+// ==================================
+// GOOGLE DNS WORKAROUND
+// ==================================
 
-// Google DNS workaround for MongoDB Atlas
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
-// Security Middleware
+const app = express();
+
+// ==================================
+// RENDER PROXY CONFIGURATION
+// ==================================
+
+app.set("trust proxy", 1);
+
+// ==================================
+// SECURITY MIDDLEWARE
+// ==================================
+
 app.use(helmet());
 
-// Allowed Frontend Origins
+// ==================================
+// ALLOWED FRONTEND ORIGINS
+// ==================================
+
 const allowedOrigins = [
   "http://localhost:5173",
   "https://civicpulse-frontend-five.vercel.app",
   process.env.CLIENT_URL?.replace(/\/+$/, "")
 ].filter(Boolean);
 
-// CORS Configuration
+// ==================================
+// CORS CONFIGURATION
+// ==================================
+
 const corsOptions = {
-  origin: allowedOrigins,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+
+  methods: [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS"
+  ],
+
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization"
+  ],
+
   optionsSuccessStatus: 204
 };
 
-// Apply CORS before routes
 app.use(cors(corsOptions));
 
-// Handle Preflight Requests
 app.options(/.*/, cors(corsOptions));
 
-// Body Parser
+// ==================================
+// BODY PARSER
+// ==================================
+
 app.use(express.json({ limit: "10kb" }));
 
-// Home API
+// ==================================
+// HOME API
+// ==================================
+
 app.get("/", (req, res) => {
   res.json({
     success: true,
@@ -56,19 +97,34 @@ app.get("/", (req, res) => {
   });
 });
 
-// Authentication Routes
+// ==================================
+// AUTHENTICATION ROUTES
+// ==================================
+
 app.use("/api/auth", authRoutes);
 
-// Complaint Routes
+// ==================================
+// COMPLAINT ROUTES
+// ==================================
+
 app.use("/api/complaints", complaintRoutes);
 
-// 404 Middleware
+// ==================================
+// 404 MIDDLEWARE
+// ==================================
+
 app.use(notFound);
 
-// Error Handler
+// ==================================
+// GLOBAL ERROR HANDLER
+// ==================================
+
 app.use(errorHandler);
 
-// Start Server
+// ==================================
+// START SERVER
+// ==================================
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
@@ -76,10 +132,17 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
-      console.log(`CivicPulse Server running on port ${PORT}`);
+      console.log(
+        `CivicPulse Server running on port ${PORT}`
+      );
     });
+
   } catch (error) {
-    console.error("Server startup failed:", error.message);
+    console.error(
+      "Server startup failed:",
+      error.message
+    );
+
     process.exit(1);
   }
 };

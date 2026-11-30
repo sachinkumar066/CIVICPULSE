@@ -12,16 +12,76 @@ function SubmitComplaint() {
     location: "",
   });
 
+  const [coordinates, setCoordinates] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [locationLoading, setLocationLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    if (name === "location") {
+      setCoordinates(null);
+    }
   };
 
+  // GET CURRENT GPS LOCATION
+  const handleGetLocation = () => {
+    setMessage("");
+
+    if (!navigator.geolocation) {
+      setMessageType("error");
+      setMessage("Your browser does not support GPS location.");
+      return;
+    }
+
+    setLocationLoading(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        setCoordinates({
+          latitude,
+          longitude,
+        });
+
+        setLocationLoading(false);
+        setMessageType("success");
+        setMessage("GPS location captured successfully!");
+      },
+
+      (error) => {
+        setLocationLoading(false);
+        setMessageType("error");
+
+        if (error.code === error.PERMISSION_DENIED) {
+          setMessage("Location permission denied. Please allow location access.");
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          setMessage("Your current location is unavailable.");
+        } else if (error.code === error.TIMEOUT) {
+          setMessage("Location request timed out. Please try again.");
+        } else {
+          setMessage("Unable to get your current location.");
+        }
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+      }
+    );
+  };
+
+  // SUBMIT COMPLAINT
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -29,11 +89,17 @@ function SubmitComplaint() {
     setMessage("");
 
     try {
+      const complaintData = {
+        ...formData,
+        ...(coordinates && { coordinates }),
+      };
+
       await apiRequest("/complaints", {
         method: "POST",
-        body: formData,
+        body: complaintData,
       });
 
+      setMessageType("success");
       setMessage("Complaint submitted successfully!");
 
       setTimeout(() => {
@@ -41,6 +107,7 @@ function SubmitComplaint() {
       }, 1500);
 
     } catch (error) {
+      setMessageType("error");
       setMessage(error.message || "Failed to submit complaint.");
     } finally {
       setLoading(false);
@@ -61,7 +128,12 @@ function SubmitComplaint() {
         </p>
 
         {message && (
-          <div style={styles.message}>
+          <div
+            style={{
+              ...styles.message,
+              ...(messageType === "error" ? styles.errorMessage : {}),
+            }}
+          >
             {message}
           </div>
         )}
@@ -109,6 +181,31 @@ function SubmitComplaint() {
             style={styles.input}
           />
 
+          <button
+            type="button"
+            onClick={handleGetLocation}
+            disabled={locationLoading || loading}
+            style={styles.locationButton}
+          >
+            {locationLoading
+              ? "Getting Location..."
+              : coordinates
+              ? "✓ GPS Location Captured"
+              : "📍 Use My Current Location"}
+          </button>
+
+          {coordinates && (
+            <div style={styles.coordinatesBox}>
+              <strong>GPS Coordinates:</strong>
+              <p>Latitude: {coordinates.latitude}</p>
+              <p>Longitude: {coordinates.longitude}</p>
+            </div>
+          )}
+
+          <p style={styles.locationNote}>
+            GPS access is optional. You can also enter your location manually.
+          </p>
+
           <label style={styles.label}>Complaint Description</label>
 
           <textarea
@@ -123,8 +220,11 @@ function SubmitComplaint() {
 
           <button
             type="submit"
-            disabled={loading}
-            style={styles.button}
+            disabled={loading || locationLoading}
+            style={{
+              ...styles.button,
+              opacity: loading ? 0.7 : 1,
+            }}
           >
             {loading ? "Submitting..." : "Submit Complaint"}
           </button>
@@ -198,6 +298,35 @@ const styles = {
     resize: "vertical",
   },
 
+  locationButton: {
+    width: "100%",
+    padding: "12px",
+    marginTop: "12px",
+    background: "#eff6ff",
+    color: "#1d4ed8",
+    border: "1px solid #bfdbfe",
+    borderRadius: "8px",
+    fontSize: "14px",
+    fontWeight: "bold",
+    cursor: "pointer",
+  },
+
+  coordinatesBox: {
+    marginTop: "12px",
+    padding: "12px",
+    background: "#f0fdf4",
+    color: "#166534",
+    borderRadius: "8px",
+    fontSize: "13px",
+    overflowWrap: "anywhere",
+  },
+
+  locationNote: {
+    color: "#64748b",
+    fontSize: "12px",
+    marginTop: "8px",
+  },
+
   button: {
     width: "100%",
     padding: "14px",
@@ -217,6 +346,11 @@ const styles = {
     color: "#166534",
     borderRadius: "8px",
     marginBottom: "15px",
+  },
+
+  errorMessage: {
+    background: "#fee2e2",
+    color: "#991b1b",
   },
 };
 

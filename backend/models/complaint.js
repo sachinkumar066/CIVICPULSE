@@ -23,6 +23,21 @@ const complaintSchema = new mongoose.Schema(
       required: true
     },
 
+    // Optional GPS Coordinates
+    coordinates: {
+      latitude: {
+        type: Number,
+        min: -90,
+        max: 90
+      },
+
+      longitude: {
+        type: Number,
+        min: -180,
+        max: 180
+      }
+    },
+
     status: {
       type: String,
       enum: ["Pending", "In Progress", "Resolved"],

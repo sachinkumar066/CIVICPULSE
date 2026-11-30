@@ -14,22 +14,53 @@ const router = express.Router();
 
 router.post("/", protect, async (req, res) => {
   try {
-    const { title, description, category, location } = req.body;
+    const {
+      title,
+      description,
+      category,
+      location,
+      coordinates
+    } = req.body;
 
-    if (!title || !description || !category || !location) {
+    if (
+      !title ||
+      !description ||
+      !category ||
+      !location
+    ) {
       return res.status(400).json({
         success: false,
         message: "All fields are required"
       });
     }
 
-    const complaint = await Complaint.create({
+    // Validate optional GPS coordinates
+    if (coordinates !== undefined && coordinates !== null) {
+      const { latitude, longitude } = coordinates;
+
+      if (
+        typeof latitude !== "number" ||
+        typeof longitude !== "number" ||
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Valid latitude and longitude are required"
+        });
+      }
+    }
+
+    const complaintData = {
       title,
       description,
       category,
       location,
       user: req.user.id,
-
       statusHistory: [
         {
           status: "Pending",
@@ -37,9 +68,19 @@ router.post("/", protect, async (req, res) => {
           note: "Complaint submitted"
         }
       ]
-    });
+    };
 
-    res.status(201).json({
+    // Save coordinates only when provided
+    if (coordinates) {
+      complaintData.coordinates = {
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude
+      };
+    }
+
+    const complaint = await Complaint.create(complaintData);
+
+    return res.status(201).json({
       success: true,
       message: "Complaint submitted successfully",
       complaint
@@ -48,7 +89,7 @@ router.post("/", protect, async (req, res) => {
   } catch (error) {
     console.error("Complaint Error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to submit complaint"
     });
@@ -66,7 +107,7 @@ router.get("/my", protect, async (req, res) => {
       user: req.user.id
     }).sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: complaints.length,
       complaints
@@ -75,13 +116,112 @@ router.get("/my", protect, async (req, res) => {
   } catch (error) {
     console.error("Fetch Complaint Error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to fetch complaints"
     });
   }
 });
 
+
+// ==================================
+// PUBLIC: HOMEPAGE STATISTICS
+// ==================================
+
+router.get("/public/stats", async (req, res) => {
+  try {
+    const [
+      totalReports,
+      resolved,
+      inProgress,
+      pending,
+      recentComplaints
+    ] = await Promise.all([
+      Complaint.countDocuments(),
+
+      Complaint.countDocuments({
+        status: "Resolved"
+      }),
+
+      Complaint.countDocuments({
+        status: "In Progress"
+      }),
+
+      Complaint.countDocuments({
+        status: "Pending"
+      }),
+
+      Complaint.find()
+        .select("category status createdAt")
+        .sort({ createdAt: -1 })
+        .limit(4)
+        .lean()
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      statistics: {
+        totalReports,
+        resolved,
+        inProgress,
+        pending
+      },
+      recentComplaints
+    });
+
+  } catch (error) {
+    console.error("Public Statistics Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch homepage statistics"
+    });
+  }
+});
+
+// ==================================
+// PUBLIC: GET APPROXIMATE COMPLAINT MAP DATA
+// ==================================
+
+router.get("/public/map", async (req, res) => {
+  try {
+    const complaints = await Complaint.find({
+      "coordinates.latitude": { $exists: true, $ne: null },
+      "coordinates.longitude": { $exists: true, $ne: null }
+    })
+      .select("category status coordinates createdAt")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // Hide exact GPS location by rounding coordinates
+    const mapComplaints = complaints.map((complaint) => ({
+      _id: complaint._id,
+      category: complaint.category,
+      status: complaint.status,
+      createdAt: complaint.createdAt,
+      coordinates: {
+        latitude:
+          Math.round(complaint.coordinates.latitude * 100) / 100,
+        longitude:
+          Math.round(complaint.coordinates.longitude * 100) / 100
+      }
+    }));
+
+    return res.status(200).json({
+      success: true,
+      count: mapComplaints.length,
+      complaints: mapComplaints
+    });
+
+  } catch (error) {
+    console.error("Public Map Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch complaint map data"
+    });
+  }
+});
 
 // ==================================
 // ADMIN: GET ALL COMPLAINTS
@@ -95,7 +235,7 @@ router.get("/admin/all", protect, adminMiddleware, async (req, res) => {
       .populate("adminRemarks.admin", "name email")
       .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: complaints.length,
       complaints
@@ -104,7 +244,7 @@ router.get("/admin/all", protect, adminMiddleware, async (req, res) => {
   } catch (error) {
     console.error("Admin Fetch Error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to fetch all complaints"
     });
@@ -137,7 +277,7 @@ router.get("/admin/:id", protect, adminMiddleware, async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       complaint
     });
@@ -145,7 +285,7 @@ router.get("/admin/:id", protect, adminMiddleware, async (req, res) => {
   } catch (error) {
     console.error("Admin Details Error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to fetch complaint details"
     });
@@ -195,7 +335,10 @@ router.patch("/:id/status", protect, adminMiddleware, async (req, res) => {
     complaint.statusHistory.push({
       status,
       updatedBy: req.user.id,
-      note: note?.trim() || `Status changed to ${status}`
+      note:
+        typeof note === "string" && note.trim()
+          ? note.trim()
+          : `Status changed to ${status}`
     });
 
     await complaint.save();
@@ -204,7 +347,7 @@ router.patch("/:id/status", protect, adminMiddleware, async (req, res) => {
     await complaint.populate("statusHistory.updatedBy", "name email");
     await complaint.populate("adminRemarks.admin", "name email");
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Complaint status updated successfully",
       complaint
@@ -213,7 +356,7 @@ router.patch("/:id/status", protect, adminMiddleware, async (req, res) => {
   } catch (error) {
     console.error("Status Update Error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to update complaint status"
     });
@@ -236,7 +379,7 @@ router.post("/:id/remarks", protect, adminMiddleware, async (req, res) => {
       });
     }
 
-    if (!message || !message.trim()) {
+    if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
         success: false,
         message: "Remark message is required"
@@ -261,7 +404,7 @@ router.post("/:id/remarks", protect, adminMiddleware, async (req, res) => {
 
     await complaint.populate("adminRemarks.admin", "name email");
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Admin remark added successfully",
       complaint
@@ -270,7 +413,7 @@ router.post("/:id/remarks", protect, adminMiddleware, async (req, res) => {
   } catch (error) {
     console.error("Admin Remark Error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to add admin remark"
     });
@@ -305,7 +448,7 @@ router.get("/:id", protect, async (req, res) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       complaint
     });
@@ -313,7 +456,7 @@ router.get("/:id", protect, async (req, res) => {
   } catch (error) {
     console.error("Complaint Details Error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to fetch complaint details"
     });

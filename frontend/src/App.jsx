@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 
 import {
@@ -19,6 +19,8 @@ import {
   HeartHandshake,
 } from "lucide-react";
 
+import { apiRequest } from "./utils/api.js";
+
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import SubmitComplaint from "./pages/SubmitComplaint.jsx";
 import Register from "./pages/Register.jsx";
@@ -28,14 +30,78 @@ import ComplaintDetails from "./pages/ComplaintDetails.jsx";
 import MyComplaints from "./pages/MyComplaints.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 import AdminComplaintDetails from "./pages/AdminComplaintDetails.jsx";
+import ComplaintMap from "./pages/ComplaintMap.jsx";
+
 import "./App.css";
+
+function formatActivityDate(date) {
+  if (!date) return "";
+
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 function HomePage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  const [statistics, setStatistics] = useState(null);
+  const [recentComplaints, setRecentComplaints] = useState([]);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState(false);
+
   const closeMenu = () => {
     setIsMenuOpen(false);
   };
+
+  // FETCH REAL HOMEPAGE DATA
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchHomepageData = async () => {
+      try {
+        const response = await apiRequest(
+          "/complaints/public/stats",
+          {
+            method: "GET",
+          },
+          true
+        );
+
+        if (!isMounted) return;
+
+        if (response.success) {
+          setStatistics(response.statistics);
+          setRecentComplaints(response.recentComplaints || []);
+          setApiError(false);
+        } else {
+          setApiError(true);
+        }
+
+      } catch (error) {
+        console.error("Homepage Statistics Error:", error);
+
+        if (isMounted) {
+          setApiError(true);
+        }
+
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchHomepageData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const features = [
     {
@@ -103,6 +169,16 @@ function HomePage() {
     },
   ];
 
+  const displayValue = (value) => {
+    if (isLoading) return "...";
+
+    if (apiError || value === undefined || value === null) {
+      return "—";
+    }
+
+    return value.toLocaleString("en-IN");
+  };
+
   return (
     <div className="app">
 
@@ -145,7 +221,11 @@ function HomePage() {
             type="button"
             className="mobile-menu-toggle"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              isMenuOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+            }
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
           >
@@ -183,6 +263,10 @@ function HomePage() {
 
             <Link to="/register" onClick={closeMenu}>
               Get Started <ArrowRight size={16} />
+            </Link>
+
+            <Link to="/complaint-map" onClick={closeMenu}>
+              <MapPin size={16} /> Complaint Map
             </Link>
           </div>
 
@@ -225,6 +309,11 @@ function HomePage() {
                 Explore Platform
               </a>
 
+              <Link to="/complaint-map" className="secondary-btn">
+                <MapPin size={18} />
+                Explore Complaint Map
+              </Link>
+
             </div>
 
             <div className="hero-trust">
@@ -249,15 +338,27 @@ function HomePage() {
 
               <div>
                 <h3>City Overview</h3>
-                <p>Dashboard Analytics · Sample Data</p>
+                <p>
+                  {apiError
+                    ? "Statistics currently unavailable"
+                    : isLoading
+                      ? "Loading live statistics..."
+                      : "Live Database Analytics"}
+                </p>
               </div>
 
               <div className="dashboard-status">
                 <span></span>
-                Demo Preview
+                {apiError
+                  ? "Offline"
+                  : isLoading
+                    ? "Loading"
+                    : "Live Data"}
               </div>
 
             </div>
+
+            {/* REAL DATABASE STATISTICS */}
 
             <div className="dashboard-stats">
 
@@ -267,7 +368,9 @@ function HomePage() {
                 </div>
 
                 <div>
-                  <h2>1,248</h2>
+                  <h2>
+                    {displayValue(statistics?.totalReports)}
+                  </h2>
                   <p>Total Reports</p>
                 </div>
               </div>
@@ -278,7 +381,9 @@ function HomePage() {
                 </div>
 
                 <div>
-                  <h2>856</h2>
+                  <h2>
+                    {displayValue(statistics?.resolved)}
+                  </h2>
                   <p>Resolved</p>
                 </div>
               </div>
@@ -289,7 +394,9 @@ function HomePage() {
                 </div>
 
                 <div>
-                  <h2>276</h2>
+                  <h2>
+                    {displayValue(statistics?.inProgress)}
+                  </h2>
                   <p>In Progress</p>
                 </div>
               </div>
@@ -300,7 +407,9 @@ function HomePage() {
                 </div>
 
                 <div>
-                  <h2>116</h2>
+                  <h2>
+                    {displayValue(statistics?.pending)}
+                  </h2>
                   <p>Pending</p>
                 </div>
               </div>
@@ -313,7 +422,7 @@ function HomePage() {
 
               <div className="map-heading">
                 <h4>City Issue Map</h4>
-                <span>Demo Map</span>
+                <span>Illustrative Preview</span>
               </div>
 
               <div className="map-content">
@@ -342,44 +451,113 @@ function HomePage() {
 
             </div>
 
-            {/* RECENT ACTIVITY */}
+            {/* REAL RECENT ACTIVITY */}
 
             <div className="recent-activity">
 
               <div className="activity-heading">
-                <h4>Sample Recent Activity</h4>
-                <span>Demo Data</span>
-              </div>
-
-              <div className="activity-item">
-                <div className="activity-icon">
-                  <AlertTriangle size={17} />
-                </div>
-
-                <div className="activity-info">
-                  <h5>Road Damage Reported</h5>
-                  <p>Central Market · Sample Activity</p>
-                </div>
-
-                <span className="activity-pending">
-                  Pending
+                <h4>Recent Activity</h4>
+                <span>
+                  {apiError
+                    ? "Unavailable"
+                    : isLoading
+                      ? "Loading"
+                      : `${recentComplaints.length} Latest`}
                 </span>
               </div>
 
-              <div className="activity-item">
-                <div className="activity-icon green">
-                  <CheckCircle size={17} />
+              {isLoading ? (
+
+                <div className="activity-item">
+                  <div className="activity-icon">
+                    <Clock size={17} />
+                  </div>
+
+                  <div className="activity-info">
+                    <h5>Loading complaints...</h5>
+                    <p>Please wait</p>
+                  </div>
+
                 </div>
 
-                <div className="activity-info">
-                  <h5>Garbage Issue Resolved</h5>
-                  <p>Ward 12 · Sample Activity</p>
+              ) : apiError ? (
+
+                <div className="activity-item">
+                  <div className="activity-icon">
+                    <AlertTriangle size={17} />
+                  </div>
+
+                  <div className="activity-info">
+                    <h5>Unable to load activity</h5>
+                    <p>Please try again later.</p>
+                  </div>
+
                 </div>
 
-                <span className="activity-resolved">
-                  Resolved
-                </span>
-              </div>
+              ) : recentComplaints.length === 0 ? (
+
+                <div className="activity-item">
+                  <div className="activity-icon">
+                    <FileText size={17} />
+                  </div>
+
+                  <div className="activity-info">
+                    <h5>No complaints yet</h5>
+                    <p>New complaints will appear here.</p>
+                  </div>
+
+                </div>
+
+              ) : (
+
+                recentComplaints.map((complaint) => (
+
+                  <div
+                    className="activity-item"
+                    key={complaint._id}
+                  >
+
+                    <div
+                      className={`activity-icon ${
+                        complaint.status === "Resolved"
+                          ? "green"
+                          : ""
+                      }`}
+                    >
+                      {complaint.status === "Resolved" ? (
+                        <CheckCircle size={17} />
+                      ) : complaint.status === "In Progress" ? (
+                        <Clock size={17} />
+                      ) : (
+                        <AlertTriangle size={17} />
+                      )}
+                    </div>
+
+                    <div className="activity-info">
+                      <h5>
+                        {complaint.category || "Civic"} Issue Reported
+                      </h5>
+
+                      <p>
+                        Reported {formatActivityDate(complaint.createdAt)}
+                      </p>
+                    </div>
+
+                    <span
+                      className={
+                        complaint.status === "Resolved"
+                          ? "activity-resolved"
+                          : "activity-pending"
+                      }
+                    >
+                      {complaint.status}
+                    </span>
+
+                  </div>
+
+                ))
+
+              )}
 
             </div>
 
@@ -605,6 +783,7 @@ function HomePage() {
             <a href="#features">Features</a>
             <a href="#how-it-works">How It Works</a>
             <a href="#about">About Us</a>
+            <Link to="/complaint-map">Complaint Map</Link>
 
           </div>
 
@@ -637,6 +816,7 @@ function HomePage() {
   );
 }
 
+
 // MAIN APP ROUTES
 
 function App() {
@@ -644,6 +824,11 @@ function App() {
     <Routes>
 
       <Route path="/" element={<HomePage />} />
+
+      <Route
+        path="/complaint-map"
+        element={<ComplaintMap />}
+      />
 
       <Route path="/login" element={<Login />} />
 

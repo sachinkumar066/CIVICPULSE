@@ -1,6 +1,5 @@
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:5000/api"
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
 
 export const apiRequest = async (
@@ -12,15 +11,13 @@ export const apiRequest = async (
     const token = localStorage.getItem("token");
 
     const headers = {
-      ...options.headers,
+      ...options.headers
     };
 
-    // Automatically attach JWT token
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
 
-    // Handle request body
     let body = options.body;
 
     if (
@@ -37,11 +34,10 @@ export const apiRequest = async (
       {
         ...options,
         headers,
-        body,
+        body
       }
     );
 
-    // Safely handle JSON and non-JSON responses
     const contentType = response.headers.get("content-type");
 
     let data = {};
@@ -49,11 +45,16 @@ export const apiRequest = async (
     if (contentType?.includes("application/json")) {
       data = await response.json();
     } else {
-      const text = await response.text();
-      data = { message: text };
+      const responseText = await response.text();
+      data = {
+        message: responseText
+      };
     }
 
-    // Handle expired or invalid authentication
+    // ==================================
+    // HANDLE UNAUTHORIZED REQUEST
+    // ==================================
+
     if (response.status === 401 && !skipAuthRedirect) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
@@ -63,7 +64,10 @@ export const apiRequest = async (
       throw new Error("Session expired. Please login again.");
     }
 
-    // Handle other API errors
+    // ==================================
+    // HANDLE API ERRORS
+    // ==================================
+
     if (!response.ok) {
       throw new Error(
         data.message || "Something went wrong"
@@ -73,9 +77,17 @@ export const apiRequest = async (
     return data;
 
   } catch (error) {
+
+    // ==================================
+    // HANDLE SERVER CONNECTION ERRORS
+    // ==================================
+
     if (error instanceof TypeError) {
       throw new Error(
-        "Unable to connect to server. Please try again."
+        "Unable to connect to server. Please try again.",
+        {
+          cause: error
+        }
       );
     }
 
